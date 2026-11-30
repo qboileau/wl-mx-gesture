@@ -11,7 +11,7 @@ use crate::style::Style;
 use crate::workspace::Navigation;
 
 const DEFAULT_SWIPE_THRESHOLD: f32 = 60.0;
-const DEFAULT_DEAD_ZONE: f32 = 40.0;
+const DEFAULT_DEAD_ZONE: f32 = 100.0;
 const DEFAULT_HOLD_MS: u64 = 700;
 const DEFAULT_DOUBLE_TAP_MS: u64 = 250;
 

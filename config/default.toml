@@ -12,10 +12,11 @@
 # `double_tap` and `hold` take an action or `{ wheel = "name" }`. A double-tap wheel opens on the
 # second press and runs the slot you point at when you release; movement between the taps is ignored.
 # Hold still `hold_ms` to fire `hold`; move past `swipe_threshold` while pressed to swipe.
+# In an open wheel, nothing is selected until the mouse moves past `dead_zone`, so small jitters are ignored.
 
 [gesture]
 swipe_threshold = 60
-dead_zone = 40
+dead_zone = 100
 hold_ms = 700
 double_tap_ms = 250
 
@@ -33,9 +34,11 @@ navigation = "monitor"
 double_tap = { wheel = "main" }
 # hold = "toggle_floating"
 
+# Natural direction, like a touchscreen: dragging right pulls in the workspace on the left.
+# For the classic direction, swap them: left = { adjacent_workspace = "left" }, right = { adjacent_workspace = "right" }.
 [bindings.swipe]
-left = { adjacent_workspace = "left" }
-right = { adjacent_workspace = "right" }
+left = { adjacent_workspace = "right" }
+right = { adjacent_workspace = "left" }
 up = "maximize"
 down = { toggle_special = "magic" }
 

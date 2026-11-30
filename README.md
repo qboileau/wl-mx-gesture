@@ -43,7 +43,10 @@ NixOS side to avoid two services):
 imports = [ inputs.wl-mx-gesture.homeManagerModules.default ];
 services.wl-mx-gesture = {
   enable = true;
-  settings.bindings.swipe.left.hyprland = "workspace e-1";
+  settings.bindings.swipe = {
+    left.adjacent_workspace = "right";
+    right.adjacent_workspace = "left";
+  };
 };
 ```
 
@@ -56,6 +59,33 @@ Do not run logiops or Solaar diversions of the gesture button at the same time.
 
 `~/.config/wl-mx-gesture/config.toml`; when missing, the built-in [config/default.toml](config/default.toml) is used.
 It documents every option.
+
+### Swipe direction
+
+Horizontal swipes default to the *natural* direction, as on a phone or touchpad: you drag the desktop, so swiping
+right brings in the workspace on the left, and swiping left the one on the right.
+
+```toml
+# Natural (default)
+[bindings.swipe]
+left = { adjacent_workspace = "right" }
+right = { adjacent_workspace = "left" }
+```
+
+For the *classic* direction, where the swipe points at the workspace to go to, swap them:
+
+```toml
+# Classic
+[bindings.swipe]
+left = { adjacent_workspace = "left" }
+right = { adjacent_workspace = "right" }
+```
+
+### Wheel dead zone
+
+An open wheel selects nothing until the mouse has moved `[gesture] dead_zone` units (100 by default) from where it
+opened, so small jitters while pressing the button don't pick a slot. Raise it if slots still get picked by accident,
+lower it for a more responsive wheel.
 
 ## Troubleshooting
 
