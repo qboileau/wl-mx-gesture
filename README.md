@@ -23,7 +23,32 @@ GNOME), at the cursor and kept on screen near edges, with labels, icons from you
 On Hyprland, layers fade in by default; to show the wheel instantly add a layer rule for the `wl-mx-gesture`
 namespace that disables animations.
 
-## Install (Nix flake)
+## Install
+
+Do not run logiops or Solaar diversions of the gesture button at the same time.
+
+### Release binaries
+
+Every [GitHub release](https://github.com/qboileau/wl-mx-gesture/releases) ships static binaries for x86_64 and
+aarch64 Linux, which run on any distribution. Each archive holds the binary, the udev rule granting hidraw access and
+the default configuration:
+
+```sh
+VERSION=v0.1.0              # the release to install
+TARGET=x86_64-unknown-linux-musl   # or aarch64-unknown-linux-musl
+ARCHIVE=wl-mx-gesture-$VERSION-$TARGET
+curl -LO https://github.com/qboileau/wl-mx-gesture/releases/download/$VERSION/$ARCHIVE.tar.gz{,.sha256}
+sha256sum -c $ARCHIVE.tar.gz.sha256
+tar xzf $ARCHIVE.tar.gz
+install -Dm755 $ARCHIVE/wl-mx-gesture ~/.local/bin/wl-mx-gesture
+sudo install -Dm644 $ARCHIVE/70-wl-mx-gesture.rules /etc/udev/rules.d/70-wl-mx-gesture.rules
+sudo udevadm control --reload && sudo udevadm trigger
+```
+
+Then start `wl-mx-gesture` with your session, e.g. `exec-once = wl-mx-gesture` in Hyprland or `exec wl-mx-gesture` in
+Sway.
+
+### Nix flake
 
 NixOS, which also installs the udev rule granting hidraw access:
 
@@ -50,10 +75,9 @@ services.wl-mx-gesture = {
 };
 ```
 
-Other distributions: build with `cargo build --release` and install `packaging/70-wl-mx-gesture.rules` into
-`/etc/udev/rules.d/`.
+### From source
 
-Do not run logiops or Solaar diversions of the gesture button at the same time.
+Build with `cargo build --release` and install `packaging/70-wl-mx-gesture.rules` into `/etc/udev/rules.d/`.
 
 ## Configuration
 
