@@ -68,7 +68,7 @@ pub fn slot_at(pointer: Vector, slots: NonZeroUsize, dead_zone: f32) -> Option<u
     }
     let sector = TAU / slots.get() as f32;
     let angle = pointer.x.atan2(-pointer.y).rem_euclid(TAU);
-    Some(((angle + sector / 2.0) / sector) as usize % slots.get())
+    Some(((angle + sector / 2.0) / sector) as usize % slots)
 }
 
 /// Angle of the middle of `slot`, clockwise from "up", in radians: the inverse of [`slot_at`].
