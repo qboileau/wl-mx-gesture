@@ -34,7 +34,7 @@ aarch64 Linux, which run on any distribution. Each archive holds the binary, the
 the default configuration:
 
 ```sh
-VERSION=v0.1.0              # the release to install
+VERSION=0.1.0               # the release to install
 TARGET=x86_64-unknown-linux-musl   # or aarch64-unknown-linux-musl
 ARCHIVE=wl-mx-gesture-$VERSION-$TARGET
 curl -LO https://github.com/qboileau/wl-mx-gesture/releases/download/$VERSION/$ARCHIVE.tar.gz{,.sha256}
