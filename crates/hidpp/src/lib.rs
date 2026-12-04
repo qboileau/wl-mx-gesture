@@ -5,6 +5,7 @@ mod channel;
 mod device;
 mod hidraw;
 mod report;
+mod suspend;
 
 use std::collections::{HashMap, HashSet};
 use std::fmt;
@@ -25,9 +26,13 @@ pub use device::Control;
 use device::{DIRECT_DEVICE_INDEX, EVENT_DIVERTED_BUTTONS, EVENT_DIVERTED_RAW_XY, RECEIVER_DEVICE_INDEXES};
 use hidraw::{Bus, Node};
 use report::Report;
+use suspend::SuspendDetector;
 
 /// Bluetooth reconnections create a new hidraw node; polling sysfs avoids a udev dependency.
 const RESCAN_INTERVAL: Duration = Duration::from_secs(2);
+const SUSPEND_CHECK_INTERVAL: Duration = Duration::from_secs(2);
+/// The kernel resets the receiver on resume; diverting before it settles would be wiped out.
+const RESUME_SETTLE: Duration = Duration::from_secs(3);
 
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
@@ -226,18 +231,30 @@ impl Session {
     }
 
     fn relay(&mut self) -> Error {
+        let mut suspend = SuspendDetector::new();
         loop {
-            let report = match self.channel.next_report() {
+            let report = match self.channel.next_report(SUSPEND_CHECK_INTERVAL) {
                 Ok(report) => report,
                 Err(error) => return error,
             };
-            match device::connection_change(&report) {
-                Some(true) => self.divert(report.device_index),
-                Some(false) => self.lose(report.device_index),
-                None => {
-                    if let Some(input) = self.input(&report) {
-                        self.emit(Event::Input(input));
-                    }
+            if suspend.resumed() {
+                info!("{}: system resumed, diverting the gesture button again", self.node.path.display());
+                thread::sleep(RESUME_SETTLE);
+                self.start();
+            }
+            if let Some(report) = report {
+                self.handle(&report);
+            }
+        }
+    }
+
+    fn handle(&mut self, report: &Report) {
+        match device::connection_change(report) {
+            Some(true) => self.divert(report.device_index),
+            Some(false) => self.lose(report.device_index),
+            None => {
+                if let Some(input) = self.input(report) {
+                    self.emit(Event::Input(input));
                 }
             }
         }

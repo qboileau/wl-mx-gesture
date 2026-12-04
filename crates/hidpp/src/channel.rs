@@ -73,7 +73,12 @@ impl Channel {
         self.writer.try_clone()
     }
 
-    pub fn next_report(&self) -> Result<Report, Error> {
-        self.reports.recv().map_err(|_| Error::Disconnected)
+    /// `None` when no report arrived within `timeout`.
+    pub fn next_report(&self, timeout: Duration) -> Result<Option<Report>, Error> {
+        match self.reports.recv_timeout(timeout) {
+            Ok(report) => Ok(Some(report)),
+            Err(RecvTimeoutError::Timeout) => Ok(None),
+            Err(RecvTimeoutError::Disconnected) => Err(Error::Disconnected),
+        }
     }
 }
